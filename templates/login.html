@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Pulse</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="waveform"><span></span><span></span><span></span><span></span><span></span></div>
+      <div>
+        <h1>Pulse</h1>
+        <small>messaging &amp; meetings</small>
+      </div>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to keep the conversation going.</p>
+    {% if error %}<div class="error-msg">{{ error }}</div>{% endif %}
+    <form method="POST">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+    </form>
+    <div class="auth-footer">No account yet? <a href="{{ url_for('register') }}">Create one</a></div>
+  </div>
+</div>
+</body>
+</html>

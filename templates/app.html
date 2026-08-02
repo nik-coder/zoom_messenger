@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Messenger</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div id="app" class="app-shell">
+
+  <!-- Icon rail -->
+  <div class="rail">
+    <div class="rail-logo waveform"><span></span><span></span><span></span><span></span><span></span></div>
+    <button class="rail-btn mobile-menu-btn" id="mobileMenuBtn" title="Menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <button class="rail-btn active" data-view="dms" title="Direct messages">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    </button>
+    <button class="rail-btn" data-view="channels" title="Channels">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
+    </button>
+    <button class="rail-btn" data-view="meetings" title="Meetings">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="14" rx="3"/><path d="m17 9 4-2v10l-4-2"/></svg>
+    </button>
+    <div class="rail-spacer"></div>
+    <div class="rail-avatar" id="myAvatar" style="background:{{ user.avatar_color }}" title="{{ user.display_name }}">
+      <span id="myAvatarInitials">{{ user.initials() }}</span>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <!-- Conversation list -->
+  <div class="sidebar-list" id="sidebarList">
+    <div class="sidebar-head">
+      <h2 id="listTitle">Messages</h2>
+      <button class="btn btn-icon" id="newConvBtn" title="New">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <div class="search-box">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Search...">
+    </div>
+    <div class="list-scroll" id="listScroll"></div>
+  </div>
+
+  <!-- Main pane -->
+  <div class="main-pane" id="mainPane">
+    <div class="empty-state" id="emptyState">
+      <div class="waveform"><span></span><span></span><span></span><span></span><span></span></div>
+      <h3>Select a conversation</h3>
+      <div style="max-width:280px; text-align:center; font-size:13.5px;">Pick a direct message, channel, or start something new to begin talking.</div>
+    </div>
+
+    <div id="conversationView" style="display:none; flex-direction:column; flex:1; min-height:0;">
+      <div class="thread-header">
+        <div class="thread-title">
+          <div class="avatar" id="convAvatar" style="background:var(--accent)"></div>
+          <div>
+            <h3 id="convName">—</h3>
+            <div class="sub" id="convSub"></div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-icon" id="voiceCallBtn" title="Voice call">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c1 .3 2 .5 3 .7a2 2 0 0 1 1.7 2z"/></svg>
+          </button>
+          <button class="btn btn-icon" id="videoCallBtn" title="Video call">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          </button>
+          <div style="position:relative;">
+            <button class="btn btn-icon" id="convMenuBtn" title="More options">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+            </button>
+            <div id="convMenuDropdown" class="dropdown-menu" style="display:none;">
+              <button id="menuAddPeople">👥 Add people</button>
+              <button id="menuDeleteConv" class="danger" style="display:none;">🗑 Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="messages-scroll" id="messagesScroll"></div>
+      <div class="typing-indicator" id="typingIndicator"></div>
+      <div class="composer">
+        <div class="composer-box">
+          <button class="composer-icon-btn" id="attachBtn" title="Attach file">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.4 11.1 12.3 20a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8.4-8.4"/></svg>
+          </button>
+          <input type="file" id="fileInput" style="display:none">
+          <textarea id="messageInput" placeholder="Message..." rows="1"></textarea>
+          <button class="composer-icon-btn" id="audioBtn" title="Record voice message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+          </button>
+          <button class="composer-icon-btn" id="videoMsgBtn" title="Record video message">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+          </button>
+          <button class="composer-send" id="sendBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="m3 3 18 9-18 9 4-9-4-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meetings view -->
+    <div class="meetings-view" id="meetingsView" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <h2>Meetings</h2>
+          <p class="sub">Schedule and join video meetings.</p>
+        </div>
+        <button class="btn btn-primary" id="scheduleBtn" style="width:auto;">Schedule meeting</button>
+      </div>
+      <div id="meetingsList"></div>
+    </div>
+  </div>
+
+  <!-- Thread panel -->
+  <div class="thread-panel" id="threadPanel" style="display:none;">
+    <div class="thread-header">
+      <div class="thread-title"><h3>Thread</h3></div>
+      <button class="btn btn-icon" id="closeThreadBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="messages-scroll" id="threadMessagesScroll" style="flex:1;"></div>
+    <div class="composer">
+      <div class="composer-box">
+        <textarea id="threadInput" placeholder="Reply in thread..." rows="1"></textarea>
+        <button class="composer-send" id="threadSendBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2"><path d="m3 3 18 9-18 9 4-9-4-9Z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="mobile-backdrop" id="mobileBackdrop"></div>
+
+<!-- New conversation modal -->
+<div class="modal-overlay" id="newConvModal" style="display:none;">
+  <div class="modal-card">
+    <h3 id="modalTitle">New message</h3>
+    <p class="sub" id="modalSub">Start a direct message, group, or channel.</p>
+    <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+      <button class="btn btn-ghost" data-type="dm" style="flex:1; min-width:110px;">Direct message</button>
+      <button class="btn btn-ghost" data-type="group" style="flex:1; min-width:110px;">Group</button>
+      <button class="btn btn-ghost" data-type="channel" style="flex:1; min-width:110px;">Channel</button>
+    </div>
+    <div class="field" id="nameField" style="display:none;">
+      <label id="nameLabel">Name</label>
+      <input type="text" id="convNameInput">
+    </div>
+    <div class="checkbox-row" id="privateRow" style="display:none;">
+      <input type="checkbox" id="privateCheck"><label for="privateCheck">Private channel</label>
+    </div>
+    <div class="field">
+      <label>Add people</label>
+      <div class="user-pick-list" id="userPickList"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelConvBtn" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" id="createConvBtn" style="flex:1;">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule meeting modal -->
+<div class="modal-overlay" id="scheduleModal" style="display:none;">
+  <div class="modal-card">
+    <h3>Schedule a meeting</h3>
+    <p class="sub">Pick a time and invite people.</p>
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="meetingTitle" placeholder="Weekly sync">
+    </div>
+    <div class="field">
+      <label>Date &amp; time</label>
+      <input type="datetime-local" id="meetingTime">
+    </div>
+    <div class="field">
+      <label>Duration (minutes)</label>
+      <input type="number" id="meetingDuration" value="30" min="5" step="5">
+    </div>
+    <div class="field">
+      <label>Invite</label>
+      <div class="user-pick-list" id="meetingUserPickList"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelMeetingBtn" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" id="createMeetingBtn" style="flex:1;">Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Browse public channels modal -->
+<div class="modal-overlay" id="browseModal" style="display:none;">
+  <div class="modal-card">
+    <h3>Browse channels</h3>
+    <p class="sub">Join a public channel.</p>
+    <div class="user-pick-list" id="browseList" style="max-height:280px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="closeBrowseBtn" style="flex:1;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add people modal -->
+<div class="modal-overlay" id="addPeopleModal" style="display:none;">
+  <div class="modal-card">
+    <h3>Add people</h3>
+    <p class="sub" id="addPeopleSub">Pick who to add to this conversation.</p>
+    <div class="user-pick-list" id="addPeopleList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelAddPeopleBtn" style="flex:1;">Cancel</button>
+      <button class="btn btn-primary" id="confirmAddPeopleBtn" style="flex:1;">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Profile modal -->
+<div class="modal-overlay" id="profileModal" style="display:none;">
+  <div class="modal-card">
+    <h3>Your profile</h3>
+    <p class="sub">Update how you appear, or sign out.</p>
+    <div class="field">
+      <label>Display name</label>
+      <input type="text" id="profileDisplayName">
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="profileUsername" disabled style="opacity:0.6;">
+    </div>
+    <div class="field">
+      <label>Avatar color</label>
+      <div id="colorSwatches" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+    </div>
+    <div class="field" style="border-top:1px solid var(--line); padding-top:16px; margin-top:4px;">
+      <label>Change password</label>
+      <input type="password" id="currentPassword" placeholder="Current password" style="margin-bottom:8px;">
+      <input type="password" id="newPassword" placeholder="New password (min 6 characters)">
+    </div>
+    <div id="profileError" class="error-msg" style="display:none;"></div>
+    <button class="btn btn-ghost" id="enablePushBtn" style="width:100%; margin-bottom:10px;">🔔 Enable push notifications</button>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="signOutBtn" style="flex:1;">Sign out</button>
+      <button class="btn btn-primary" id="saveProfileBtn" style="flex:1;">Save changes</button>
+    </div>
+    <button class="btn btn-ghost" id="closeProfileBtn" style="width:100%; margin-top:10px;">Cancel</button>
+  </div>
+</div>
+
+<!-- Call overlay -->
+<div class="call-overlay" id="callOverlay" style="display:none;">
+  <div class="call-topbar">
+    <span id="callTitle">Call</span>
+    <span id="callTimer">00:00</span>
+  </div>
+  <div class="call-videos" id="callVideos"></div>
+  <div class="call-controls">
+    <button class="call-btn" id="toggleMicBtn" title="Mute">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+    </button>
+    <button class="call-btn" id="toggleCamBtn" title="Camera">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8Z"/></svg>
+    </button>
+    <button class="call-btn end" id="endCallBtn" title="Leave call">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 3a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.5c1 .3 2 .5 3 .7a2 2 0 0 1 1.7 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+  window.CURRENT_USER = {{ user.to_dict() | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/calls.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

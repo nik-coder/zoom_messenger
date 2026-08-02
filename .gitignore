@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# App data — never commit real user data or local instance state
+messenger.db
+messenger.db-wal
+messenger.db-shm
+uploads/*
+!uploads/.gitkeep
+
+# Editors / OS
+.DS_Store
+.vscode/
+.idea/
+
+# Env files
+.env

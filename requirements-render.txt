@@ -1,0 +1,7 @@
+# Extra requirements for deploying on Render (or any host using gunicorn).
+# Kept separate from requirements.txt so the cPanel/Passenger deployment
+# stays exactly as-is — eventlet isn't compatible with how Passenger runs
+# the app, so it must not end up in that environment's venv.
+-r requirements.txt
+gunicorn==21.2.0
+eventlet==0.36.1

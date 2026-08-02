@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: pulse-messenger
+    runtime: python
+    plan: starter  # a paid instance type is required for the persistent disk below;
+                   # check Render's current plan names/pricing before deploying
+    buildCommand: pip install -r requirements-render.txt
+    startCommand: gunicorn --worker-class eventlet -w 1 app:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATA_DIR
+        value: /var/data
+      - key: PYTHON_VERSION
+        value: 3.11.9
+    disk:
+      name: pulse-data
+      mountPath: /var/data
+      sizeGB: 1
